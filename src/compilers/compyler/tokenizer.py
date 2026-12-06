@@ -452,6 +452,8 @@ class Tokenizer:
                 self._add_token_of_length(TokenType.MODULE)
             case TokenType.NULL.value:
                 self._add_token_of_length(TokenType.NULL)
+            case TokenType.PANIC.value:
+                self._add_token_of_length(TokenType.PANIC)
             case TokenType.PRINT.value:
                 self._add_token_of_length(TokenType.PRINT)
             case TokenType.PRINTLN.value:

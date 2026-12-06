@@ -543,3 +543,8 @@ array[char] char_array = array(2)
 char_array.set(0, 'T')
 char_array.set(1, 0x3F)  // 0x3F seems to be in ascii '?'
 println("the values set in the char array are: {char_array.get(0)=} and {char_array.get(1)=}")
+
+// we can also call panic ourselves
+// panic("text-only panic call")  // uncomment to trigger panic call
+// u64 leet = 1337
+// panic("this is a panic with a string: {leet=}")  // uncomment to trigger panic call

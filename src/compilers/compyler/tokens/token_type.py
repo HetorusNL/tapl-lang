@@ -79,6 +79,7 @@ class TokenType(Enum):
     MAKE_PTR = "make_ptr"
     MODULE = "module"
     NULL = "null"
+    PANIC = "panic"
     PRINT = "print"
     PRINTLN = "println"
     PTR = "ptr"

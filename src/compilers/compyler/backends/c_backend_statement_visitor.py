@@ -35,6 +35,7 @@ if TYPE_CHECKING:
     from compyler.statements.import_statement import ImportStatement
     from compyler.statements.list_statement import ListStatement
     from compyler.statements.module_statement import ModuleStatement
+    from compyler.statements.panic_statement import PanicStatement
     from compyler.statements.print_statement import PrintStatement
     from compyler.statements.return_if_value_statement import ReturnIfValueStatement
     from compyler.statements.return_statement import ReturnStatement
@@ -356,6 +357,16 @@ class CBackendStatementVisitor(BaseStatementVisitor[str]):
 
     def visit_module_statement(self, statement: ModuleStatement) -> str:
         return ""  # nothing to generate for a ModuleStatement
+
+    def visit_panic_statement(self, statement: PanicStatement) -> str:
+        # handle the special case of a stringexpression
+        if isinstance(statement.value, StringExpression):
+            # print the string expression as string
+            return f"panic({statement.value.accept(self._expression_visitor)});"
+
+        type_format_string: str = Utils.get_type_format_string(statement.value)
+        value = statement.value.accept(self._expression_visitor)
+        return f'panic("{type_format_string}", {value});'
 
     def visit_print_statement(self, statement: PrintStatement) -> str:
         # handle the special case of a stringexpression

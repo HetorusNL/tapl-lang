@@ -41,6 +41,7 @@ from compyler.statements.lifecycle_statement import LifecycleStatement
 from compyler.statements.lifecycle_statement_type import LifecycleStatementType
 from compyler.statements.list_statement import ListStatement
 from compyler.statements.module_statement import ModuleStatement
+from compyler.statements.panic_statement import PanicStatement
 from compyler.statements.print_statement import PrintStatement
 from compyler.statements.return_if_value_statement import ReturnIfValueStatement
 from compyler.statements.return_statement import ReturnStatement
@@ -370,9 +371,9 @@ class AstGenerator:
         # no (more) else statements, return the finished if statement
         return statement
 
-    def print_statement(self) -> PrintStatement | None:
+    def panic_print_statement(self) -> PanicStatement | PrintStatement | None:
         # early return if we don't have a print/println statement
-        token: Token | None = self.match(TokenType.PRINT, TokenType.PRINTLN)
+        token: Token | None = self.match(TokenType.PANIC, TokenType.PRINT, TokenType.PRINTLN)
         if not token:
             return
 
@@ -384,6 +385,11 @@ class AstGenerator:
         # statements should end with a newline
         self.expect_newline()
 
+        # return a specialized statement for panic calls
+        if token.token_type == TokenType.PANIC:
+            return PanicStatement(token, value)
+
+        # otherwise return a print(ln) statement
         return PrintStatement(token, value)
 
     def return_statement(self) -> ReturnStatement | None:
@@ -883,9 +889,9 @@ class AstGenerator:
         if statement := self.return_statement():
             return statement
 
-        # temporary(!) print statement, printing an expression
+        # temporary(!) panic/print statement, printing an expression
         # TODO: replace this temporary statement with a builtin function :)
-        if statement := self.print_statement():
+        if statement := self.panic_print_statement():
             return statement
 
         # check for an if statement

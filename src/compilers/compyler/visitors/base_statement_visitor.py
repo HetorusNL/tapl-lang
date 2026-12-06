@@ -27,6 +27,7 @@ if TYPE_CHECKING:
     from compyler.statements.lifecycle_statement import LifecycleStatement
     from compyler.statements.list_statement import ListStatement
     from compyler.statements.module_statement import ModuleStatement
+    from compyler.statements.panic_statement import PanicStatement
     from compyler.statements.print_statement import PrintStatement
     from compyler.statements.return_if_value_statement import ReturnIfValueStatement
     from compyler.statements.return_statement import ReturnStatement
@@ -88,6 +89,9 @@ class BaseStatementVisitor[T]:
         raise VisitorError(self, statement)
 
     def visit_module_statement(self, statement: ModuleStatement) -> T:
+        raise VisitorError(self, statement)
+
+    def visit_panic_statement(self, statement: PanicStatement) -> T:
         raise VisitorError(self, statement)
 
     def visit_print_statement(self, statement: PrintStatement) -> T:

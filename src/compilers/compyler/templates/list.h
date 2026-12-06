@@ -88,7 +88,8 @@ TYPE list_TYPE_get(list_TYPE* this, u64 index) {
 
     // if the item is not found, or the element is NULL, panic
     if (index > 0 || element == NULL)
-        panic("index out of bounds in list_TYPE_get");
+        panic("index %lu out of bounds in 'list[TYPE].get(%lu)' (size: %lu)", requested_index, requested_index,
+              this->size);
 
     // otherwise we have found the element, update the cache and return the value
     this->cache_valid = true;
@@ -119,7 +120,8 @@ void list_TYPE_set(list_TYPE* this, u64 index, TYPE value) {
 
     // if the item is not found, or the element is NULL, panic
     if (index > 0 || element == NULL)
-        panic("index out of bounds in list_TYPE_set");
+        panic("index %lu out of bounds in 'list[TYPE].set(%lu, %lu)' (size: %lu)", requested_index, requested_index,
+              value, this->size);
 
     // otherwise we have found the element, update the cache and update the value
     this->cache_valid = true;
@@ -130,12 +132,16 @@ void list_TYPE_set(list_TYPE* this, u64 index, TYPE value) {
 }
 // deletes the Xth element from the list, neatly reconnecting the respective pointer(s), panic when it's not there
 void list_TYPE_del(list_TYPE* this, u64 index) {
+    // remember the requested index for error reporting
+    u64 requested_index = index;
+
     list_TYPE_cache_invalidate(this);
     // handle the case when it's the first element
     if (index == 0) {
         // check if it exists
         if (this->head == NULL)
-            panic("index out of bounds in list_TYPE_del");
+            panic("index %lu out of bounds in 'list[TYPE].del(%lu)' (size: %lu)", requested_index, requested_index,
+                  this->size);
 
         // otherise delete the element and connect the list to the inner element
         list_TYPE_element* inner = this->head->next;
@@ -158,7 +164,8 @@ void list_TYPE_del(list_TYPE* this, u64 index) {
 
     // if the item is not found, or the element is NULL, panic
     if (index > 1 || element == NULL || element->next == NULL)
-        panic("index out of bounds in list_TYPE_del");
+        panic("index %lu out of bounds in 'list[TYPE].del(%lu)' (size: %lu)", requested_index, requested_index,
+              this->size);
 
     // otherwise delete the next element and connect the element's next pointer to the next-next element
     list_TYPE_element* inner = element->next->next;
@@ -174,6 +181,9 @@ void list_TYPE_del(list_TYPE* this, u64 index) {
 // inserts a value at the Xth position in the list, neatly connecting the respective pointer(s),
 // panic when it's not possible
 void list_TYPE_insert(list_TYPE* this, u64 index, TYPE value) {
+    // remember the requested index for error reporting
+    u64 requested_index = index;
+
     list_TYPE_cache_invalidate(this);
     // handle the case when it's the first element
     if (index == 0) {
@@ -182,6 +192,7 @@ void list_TYPE_insert(list_TYPE* this, u64 index, TYPE value) {
         new_element->value = value;
         new_element->next = this->head;
         this->head = new_element;
+        this->tail = new_element;
         this->size++;
         return;
     }
@@ -198,7 +209,8 @@ void list_TYPE_insert(list_TYPE* this, u64 index, TYPE value) {
 
     // if the item is not found, or the element is NULL, panic
     if (index > 0 || element == NULL)
-        panic("index out of bounds in list_TYPE_insert");
+        panic("index %lu out of bounds in 'list[TYPE].insert(%lu, %lu)' (size: %lu)", requested_index, requested_index,
+              value, this->size);
 
     // add the element at the current element's next pointer, and this next pointer points to that
     list_TYPE_element* new_element = (list_TYPE_element*)malloc(sizeof(list_TYPE_element));

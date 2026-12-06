@@ -28,7 +28,7 @@ u64 array_TYPE_size(array_TYPE* this) {
 // gets the Xth element from the array, panic when outside the array
 TYPE array_TYPE_get(array_TYPE* this, u64 index) {
     if (index >= this->size)
-        panic("index out of bounds in array_TYPE_get");
+        panic("index %lu out of bounds in 'array[TYPE].get(%lu)' (size: %lu)", index, index, this->size);
 
     // otherwise return the element at index index
     return this->array[index];
@@ -36,7 +36,7 @@ TYPE array_TYPE_get(array_TYPE* this, u64 index) {
 // sets the Xth element in the array to value, panic when outside the array
 void array_TYPE_set(array_TYPE* this, u64 index, TYPE value) {
     if (index >= this->size)
-        panic("index out of bounds in array_TYPE_set");
+        panic("index %lu out of bounds in 'array[TYPE].set(%lu, %lu)' (size: %lu)", index, index, value, this->size);
 
     // otherwise set the element at index index
     this->array[index] = value;

@@ -27,6 +27,7 @@ if TYPE_CHECKING:
     from compyler.statements.lifecycle_statement import LifecycleStatement
     from compyler.statements.list_statement import ListStatement
     from compyler.statements.module_statement import ModuleStatement
+    from compyler.statements.panic_statement import PanicStatement
     from compyler.statements.print_statement import PrintStatement
     from compyler.statements.return_if_value_statement import ReturnIfValueStatement
     from compyler.statements.return_statement import ReturnStatement
@@ -124,6 +125,9 @@ class VerifyTypesStatementVisitor(BaseStatementVisitor[None]):
 
     def visit_module_statement(self, statement: ModuleStatement) -> None:
         pass  # nothing to check in a ModuleStatement
+
+    def visit_panic_statement(self, statement: PanicStatement) -> None:
+        statement.value.accept(self._expression_visitor)
 
     def visit_print_statement(self, statement: PrintStatement) -> None:
         statement.value.accept(self._expression_visitor)
