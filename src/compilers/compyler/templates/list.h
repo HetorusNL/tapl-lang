@@ -192,7 +192,8 @@ void list_TYPE_insert(list_TYPE* this, u64 index, TYPE value) {
         new_element->value = value;
         new_element->next = this->head;
         this->head = new_element;
-        this->tail = new_element;
+        if (this->tail == NULL)
+            this->tail = new_element;
         this->size++;
         return;
     }
