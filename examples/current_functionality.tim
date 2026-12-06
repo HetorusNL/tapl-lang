@@ -220,8 +220,8 @@ some_list.get(0)
 list[f64] doublee
 list[u1] boool
 list[char] charr
-charr.add(0)
-charr.add(1)
+charr.add((char)0)
+charr.add((char)1)
 println(charr.size())
 println(charr.get(0))
 println(charr.get(1))
@@ -257,13 +257,13 @@ for u8 value = 0; value < 10; value++:
 for u8 value = 0; value < 10; value++:
     // remove the values from the positions
     print("del ")
-    test_list.del(value)
+    test_list.del((u64)value)
     for u64 index = 0; index < test_list.size(); index++:
         print("{test_list.get(index)} ")
     println("")
     print("ins ")
     // then insert them again
-    test_list.insert(value, value)
+    test_list.insert((u64)value, value)
     for u64 index = 0; index < test_list.size(); index++:
         print("{test_list.get(index)} ")
     println("")
@@ -279,7 +279,7 @@ for u64 index = 0; index < set_test_list.size(); index++:
 println("")
 println("setting every odd index values to the inverse + 1 (10 - index)")
 for u8 index = 0; index < 10; index = index + 2:
-    set_test_list.set(index, 10 - index)
+    set_test_list.set((u64)index, 10 - index)
 for u64 index = 0; index < set_test_list.size(); index++:
     print("{set_test_list.get(index)} ")
 println("")
@@ -541,7 +541,7 @@ some_array.set(9, 1)
 println("the values set in the u8 array are: {some_array.get(0)=} and {some_array.get(9)=}")
 array[char] char_array = array(2)
 char_array.set(0, 'T')
-char_array.set(1, 0x3F)  // 0x3F seems to be in ascii '?'
+char_array.set(1, (char)0x3F)  // 0x3F seems to be in ascii '?'
 println("the values set in the char array are: {char_array.get(0)=} and {char_array.get(1)=}")
 
 // we can also call panic ourselves

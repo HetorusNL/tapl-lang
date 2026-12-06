@@ -29,6 +29,7 @@ if TYPE_CHECKING:
     from compyler.types.type import Type
     from compyler.types.types import Types
     from compyler.utils.ast_collection import AstCollection
+    from compyler.utils.function_declaration import FunctionDeclaration
     from compyler.visitors.base_expression_visitor import BaseExpressionVisitor
     from compyler.visitors.base_statement_visitor import BaseStatementVisitor
 
@@ -92,6 +93,37 @@ class TypingPass(PassBase[None]):
         self.add_identifier(write_file_function.name, write_file_function.return_type.type_)
         # add the function to the function list
         self.scope_wrapper.scope.add_function(write_file_function.name.value, write_file_function)
+
+    def check_function_declaration(self, function: FunctionDeclaration, expression: CallExpression) -> None:
+        # TODO: merge function with 'check_function' to avoid code duplication
+        identifier_token: IdentifierToken = expression.identifier_token
+        # check that the amount of arguments are correct
+        required_arguments: int = len(function.arguments)
+        passed_arguments: int = len(expression.arguments)
+        if required_arguments != passed_arguments:
+            message: str = f"'{identifier_token}' expected {required_arguments} argument(s), "
+            message += f"but {passed_arguments} were passed!"
+            self.ast_error(message, expression.source_location)
+        # for all arguments, check the types
+        for arg_index in range(required_arguments):
+            # get the type of the required argument
+            required_argument_type_keyword: str = function.arguments[arg_index]
+            required_argument_type: Type = self._types[required_argument_type_keyword]
+            # get the type of the passed argument
+            passed_argument: Expression = expression.arguments[arg_index]
+            self.parse_expression(passed_argument)
+            source_location: SourceLocation = passed_argument.source_location
+            # check that the types are correct
+            try:
+                # perform the type check, and catch an exception if it occurs
+                passed_argument_type: Type = passed_argument.type_
+                self.check_types(required_argument_type, passed_argument_type, source_location)
+            except TaplError:
+                # the type check failed, formulate a nice error for the user
+                message: str = f"expected 'argument {arg_index+1}' of type "
+                message += f"'{required_argument_type.keyword}', "
+                message += f"but found '{passed_argument.type_.keyword}'!"
+                self.ast_error(message, source_location)
 
     def check_function(self, function: FunctionStatement, expression: CallExpression) -> None:
         identifier_token: IdentifierToken = expression.identifier_token

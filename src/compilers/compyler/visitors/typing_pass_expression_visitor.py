@@ -65,14 +65,10 @@ class TypingPassExpressionVisitor(BaseExpressionVisitor[None]):
         if base_expression_type:
             # several types can be callable, check if the base expression type is one of them
             if isinstance(base_expression_type, ArrayType):
-                # check the arguments
-                # TODO: add type and number of arguments checking to arguments of list functions
-                for argument in expression.arguments:
-                    self._typing_pass.parse_expression(argument)
-                if identifier_token.value in base_expression_type.callable_functions():
-                    return_value_keyword = base_expression_type.callable_functions()[identifier_token.value]
-                    return_value_type: Type = self._typing_pass.types[return_value_keyword]
-                    expression.type_ = return_value_type
+                # check that the function can be called on an array
+                if array_function := base_expression_type.get_function(identifier_token.value):
+                    self._typing_pass.check_function_declaration(array_function, expression)
+                    expression.type_ = self._typing_pass.types[array_function.return_type]
                     return
 
             if isinstance(base_expression_type, ClassType):
@@ -87,21 +83,16 @@ class TypingPassExpressionVisitor(BaseExpressionVisitor[None]):
 
             if isinstance(base_expression_type, EnumType):
                 # check that the function can be called on an enum
-                if identifier_token.value in base_expression_type.callable_functions():
-                    return_value_keyword = base_expression_type.callable_functions()[identifier_token.value]
-                    return_value_type: Type = self._typing_pass.types[return_value_keyword]
-                    expression.type_ = return_value_type
+                if enum_function := base_expression_type.get_function(identifier_token.value):
+                    self._typing_pass.check_function_declaration(enum_function, expression)
+                    expression.type_ = self._typing_pass.types[enum_function.return_type]
                     return
 
             if isinstance(base_expression_type, ListType):
-                # check the arguments
-                # TODO: add type and number of arguments checking to arguments of list functions
-                for argument in expression.arguments:
-                    self._typing_pass.parse_expression(argument)
-                if identifier_token.value in base_expression_type.callable_functions():
-                    return_value_keyword = base_expression_type.callable_functions()[identifier_token.value]
-                    return_value_type: Type = self._typing_pass.types[return_value_keyword]
-                    expression.type_ = return_value_type
+                # check that the function can be called on a list
+                if list_function := base_expression_type.get_function(identifier_token.value):
+                    self._typing_pass.check_function_declaration(list_function, expression)
+                    expression.type_ = self._typing_pass.types[list_function.return_type]
                     return
 
             # otherwise it's not callable, add the error
