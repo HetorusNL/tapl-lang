@@ -36,6 +36,7 @@ if TYPE_CHECKING:
 class Compyler:
     # construct several path constants for the files and folders used in the Compyler
     compyler_folder: Path = Path(__file__).parent
+    repo_root: Path = compyler_folder.parent.parent.parent
     stdlib_folder: Path = compyler_folder / "stdlib"
     templates_folder: Path = compyler_folder / "templates"
     build_folder: Path = Path.cwd() / "build" / "compyler"
@@ -193,10 +194,24 @@ class Compyler:
             print(f"skipping running clang-format...")
             return
 
+        # formulate the path to the .clang-format file
+        if env_var := os.getenv("TAPL_C_CLANG_FORMAT_FILE"):
+            # e.g. if specified in the environment, in the container it's in a different location
+            clang_format_file: Path = Path(env_var)
+        else:
+            # default to the one in the repo root
+            clang_format_file: Path = self.repo_root / ".clang-format"
+
         # recursively find all .c and .h files in the build folder and format all found files
         for file_path in self.build_folder.rglob("*.[ch]"):
             if file_path.is_file():
-                command: list[str] = ["clang-format", "-i", "--fallback-style=none", str(file_path)]
+                command: list[str] = [
+                    "clang-format",
+                    f"-style=file:{str(clang_format_file)}",
+                    "-i",
+                    "--fallback-style=none",
+                    str(file_path),
+                ]
                 returncode: int = self._execute_command(command).returncode
                 if returncode != 0:
                     self.handle_error(f"clang-format failed to format {file_path} with error code {returncode}")

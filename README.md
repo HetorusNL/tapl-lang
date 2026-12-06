@@ -34,11 +34,12 @@ Example C toolchains are:
 
 ## Environment variables
 
-| Name               | Description                                   | Default |
-| ------------------ | --------------------------------------------- | ------- |
-| TAPL_CC            | The C compiler to use                         | "clang" |
-| TAPL_CFLAGS        | The flags to pass to the C compiler           | ""      |
-| TAPL_C_SKIP_FORMAT | Skips running clang-format when set to "true" | ""      |
+| Name                     | Description                                   | Default                                                        |
+| ------------------------ | --------------------------------------------- | -------------------------------------------------------------- |
+| TAPL_CC                  | The C compiler to use                         | "clang"                                                        |
+| TAPL_CFLAGS              | The flags to pass to the C compiler           | ""                                                             |
+| TAPL_C_SKIP_FORMAT       | Skips running clang-format when set to "true" | ""                                                             |
+| TAPL_C_CLANG_FORMAT_FILE | The path to the .clang-format file            | `<repo-root>/.clang-format`, `/.clang-format` in the container |
 
 ## Docker images
 

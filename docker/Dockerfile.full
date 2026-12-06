@@ -28,7 +28,8 @@ RUN \
 
 # setup the env for compilation
 ENV TAPL_CFLAGS="-fuse-ld=lld -rtlib=compiler-rt"\
-    TAPL_CC="clang"
+    TAPL_CC="clang"\
+    TAPL_C_CLANG_FORMAT_FILE="/.clang-format"
 
 # set the working directory to /code where the user's code will be mounted
 WORKDIR /code
