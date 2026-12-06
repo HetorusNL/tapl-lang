@@ -18,6 +18,9 @@ void array_TYPE_constructor(array_TYPE* this, u64 size) {
 
     // allocate memory for the array
     this->array = (TYPE*)malloc(sizeof(TYPE) * this->size);
+
+    // clear the allocated memory to zero
+    memset(this->array, 0, sizeof(TYPE) * this->size);
 }
 // TODO: destructor
 // get the size of an array
