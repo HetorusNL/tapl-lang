@@ -24,13 +24,13 @@ class Utils:
     """Utility class with several class methods"""
 
     @classmethod
-    def get_source_line_number(cls, filename: Path, source_location: SourceLocation | None) -> int:
+    def get_source_line_number(cls, source_location: SourceLocation | None) -> int:
         # initial check if a valid SourceLocation is passed
         if not source_location or source_location.start < 0:
             return -1
 
         # read the entire file info a string
-        with open(filename) as f:
+        with open(source_location.filename) as f:
             content: str = f.read()
 
         # sanity check that the SourceLocation start is within the file
@@ -60,7 +60,9 @@ class Utils:
             return f"{Colors.BOLD}{Colors.RED}{error}{Colors.RESET} {no_source}"
 
     @classmethod
-    def get_source_text(cls, filename: Path, source_location: SourceLocation) -> str:
+    def get_source_text(cls, source_location: SourceLocation) -> str:
+        filename: Path = source_location.filename
+
         # read the entire file info a string
         with open(filename) as f:
             content: str = f.read()
@@ -101,9 +103,16 @@ class Utils:
                     return f"%s"
                 elif type_.name == "null":
                     return f"%p"
-                assert False, f"internal compiler error, type with name {type_} not handled!"
+
+                # in case of an error, lazy import AstError to avoid circular imports
+                from compyler.errors.ast_error import AstError
+
+                raise AstError(f"no formatter specified for type {type_}!", expression.source_location)
             case _:
-                assert False, f"internal compiler error, {type(type_)} not handled!"
+                # in case of an error, lazy import AstError to avoid circular imports
+                from compyler.errors.ast_error import AstError
+
+                raise AstError(f"no formatter specified for {type_}!", expression.source_location)
 
     @classmethod
     def escape_string(cls, string: str) -> str:

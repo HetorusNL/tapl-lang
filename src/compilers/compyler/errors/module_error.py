@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 class ModuleError(TaplError):
     def __init__(self, message: str, filename: Path, source_location: SourceLocation | None):
         # extract the source code line and line number from the file
-        line: int = Utils.get_source_line_number(filename, source_location)
+        line: int = Utils.get_source_line_number(source_location)
         source_line: str = Utils.get_source_line(filename, line)
 
         # construct the separate sections of the error message

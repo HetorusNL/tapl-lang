@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 from compyler.backends.c_backend_expression_visitor import CBackendExpressionVisitor
 from compyler.backends.c_backend_state import CBackendState
 from compyler.backends.c_backend_statement_visitor import CBackendStatementVisitor
+from compyler.errors.tapl_error import TaplError
 
 if TYPE_CHECKING:
     from compyler.types.types import Types
@@ -46,9 +47,18 @@ class CBackendCodeGenerator:
 
         # loop through the statements of all ASTs in the AstCollection and generate code for each of them
         # the visitors store the generated code in the state
+        errors: list[TaplError] = []
         for statement in self._ast_collection.iter():
-            if line := statement.accept(self._statement_visitor):
-                self._state.main_lines.append(line)
+            try:
+                if line := statement.accept(self._statement_visitor):
+                    self._state.main_lines.append(line)
+            except TaplError as e:
+                errors.append(e)
+
+        # if we have errors, log them and exit
+        if errors:
+            [print(e) for e in errors]
+            exit(1)
 
         # write the classes to the classes c file
         self._write_classes()

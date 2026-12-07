@@ -517,13 +517,13 @@ class AstGenerator:
             # check that there is an initial_value, the constructor of the array
             if not initial_value or not isinstance(initial_value, CallExpression):
                 message: str = f"expected a constructor call for an array!"
-                raise AstError(message, self._filename, name.source_location)
+                raise AstError(message, name.source_location)
             if initial_value.identifier_token.value != TokenType.ARRAY.value:
                 message: str = f"expected an array constructor call for an array!"
-                raise AstError(message, self._filename, initial_value.source_location)
+                raise AstError(message, initial_value.source_location)
             if len(initial_value.arguments) != 1:
                 message: str = f"expected an array constructor with one argument for an array!"
-                raise AstError(message, self._filename, initial_value.source_location)
+                raise AstError(message, initial_value.source_location)
             # store the size of the array expression and return the array statement
             return ArrayStatement(type_token, name, initial_value.arguments[0])
 
@@ -709,13 +709,13 @@ class AstGenerator:
                     continue
                 else:
                     message: str = f"expected FunctionStatement or VarDeclStatement, found '{type(type_statement)}'"
-                    raise AstError(message, self._filename, type_statement.source_location)
+                    raise AstError(message, type_statement.source_location)
 
             # check for a constructor
             if constructor := self._constructor(name.type_):
                 if class_statement.constructor:
                     message = f"found a {name} constructor while another constructor was already found!"
-                    raise AstError(message, self._filename, constructor.source_location)
+                    raise AstError(message, constructor.source_location)
                 class_statement.constructor = constructor
                 continue
 
@@ -723,7 +723,7 @@ class AstGenerator:
             if destructor := self._destructor(name.type_):
                 if class_statement.destructor:
                     message = f"found a {name} destructor while another descructor was already found!"
-                    raise AstError(message, self._filename, destructor.source_location)
+                    raise AstError(message, destructor.source_location)
                 class_statement.destructor = destructor
                 continue
 
@@ -1146,7 +1146,7 @@ class AstGenerator:
 
         if equal_token := self.match(TokenType.EQUAL):
             # found a string equal expression, add it to the string expression and continue
-            string_expression.add_token(StringEqualExpression(expression, equal_token, self._filename))
+            string_expression.add_token(StringEqualExpression(expression, equal_token))
             string_expression.add_token(self.expect(TokenType.STRING_EXPR_END))
             return
 
@@ -1252,7 +1252,7 @@ class AstGenerator:
             if self._current_index != 0:  # sanity check for previous()
                 source_location: SourceLocation | None = self.previous().source_location
 
-        raise AstError(message, self._filename, source_location)
+        raise AstError(message, source_location)
 
     def generate(self) -> AstGenerator:
         """parses the token stream to a list of statements, until EOF is reached"""
@@ -1277,9 +1277,9 @@ class AstGenerator:
         if self.ast.statements:
             first_statement = self.ast.statements.objects[0]
             if not isinstance(first_statement, ModuleStatement):
-                source_text: str = Utils.get_source_text(self._filename, first_statement.source_location)
+                source_text: str = Utils.get_source_text(first_statement.source_location)
                 message: str = f"expected 'module <name>' found '{source_text}'"
-                self.errors.append(AstError(message, self._filename, first_statement.source_location))
+                self.errors.append(AstError(message, first_statement.source_location))
 
         # if we found errors, print them and exit with exit code 1
         if self.errors:

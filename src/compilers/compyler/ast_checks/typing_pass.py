@@ -4,6 +4,7 @@
 #
 # This file is part of compyler, a TAPL compiler.
 
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from compyler.ast_checks.pass_base import PassBase
@@ -61,7 +62,7 @@ class TypingPass(PassBase[None]):
     def add_stdlib_functions(self) -> None:
         # TODO: do this only once, not for every class scope
         # add the functions from the standard library to the functions list
-        dummy_location: SourceLocation = SourceLocation(0, 0)
+        dummy_location: SourceLocation = SourceLocation(Path(), 0, 0)
         # add a bool type token
         bool_type: Type = self._types["bool"]
         bool_type_token: TypeToken = TypeToken(dummy_location, bool_type)

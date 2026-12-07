@@ -50,7 +50,7 @@ class TestAstGenerator(unittest.TestCase):
         types: Types = Types()
         state = CBackendState(types)
         expression_visitor = CBackendExpressionVisitor(state)
-        source_location = SourceLocation(0, 0)
+        source_location = SourceLocation(Path(), 0, 0)
 
         list_type = Types().add_list_type(Types()["char"])
         identifier_token = IdentifierToken(source_location, "buffer")

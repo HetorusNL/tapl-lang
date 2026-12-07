@@ -29,6 +29,7 @@ class Tokenizer:
         self._file_size: int = len(self._file_characters)
 
         # some variables to store the state of the tokenizer
+        self._filename: Path = file
         self._current_index: int = 0
         self._line: int = 1
         self._string_var_parsing_depth = 0  # an int as nested strings can happen
@@ -216,40 +217,40 @@ class Tokenizer:
         return self._isdigit(char) or self._isalpha(char) or char == "_"
 
     def _add_character_token(self, value: str, start: int, length: int) -> None:
-        source_location: SourceLocation = SourceLocation(start, length)
+        source_location: SourceLocation = SourceLocation(self._filename, start, length)
         character_token: CharacterToken = CharacterToken(source_location, value)
         self._tokens.add(character_token)
 
     def _add_identifier_token(self, value: str) -> None:
         length: int = len(value)
         start: int = self._current_index - length
-        source_location: SourceLocation = SourceLocation(start, length)
+        source_location: SourceLocation = SourceLocation(self._filename, start, length)
         identifier_token: IdentifierToken = IdentifierToken(source_location, value)
         self._tokens.add(identifier_token)
 
     def _add_this_token(self, value: str) -> None:
         length: int = len(value)
         start: int = self._current_index - length
-        source_location: SourceLocation = SourceLocation(start, length)
+        source_location: SourceLocation = SourceLocation(self._filename, start, length)
         this_token: IdentifierToken = ThisToken(source_location, value)
         self._tokens.add(this_token)
 
     def _add_number_token(self, value: int, start: int, length: int) -> None:
-        source_location: SourceLocation = SourceLocation(start, length)
+        source_location: SourceLocation = SourceLocation(self._filename, start, length)
         number_token: NumberToken = NumberToken(source_location, value)
         self._tokens.add(number_token)
 
     def _add_string_token(self, value: str) -> None:
         length: int = len(value)
         start: int = self._current_index - length
-        source_location: SourceLocation = SourceLocation(start, length)
+        source_location: SourceLocation = SourceLocation(self._filename, start, length)
         string_token: StringCharsToken = StringCharsToken(source_location, value)
         self._tokens.add(string_token)
 
     def _add_comment_token(self, token_type: TokenType, value: str) -> None:
         length: int = len(value)
         start: int = self._current_index - length
-        source_location: SourceLocation = SourceLocation(start, length)
+        source_location: SourceLocation = SourceLocation(self._filename, start, length)
         comment_token: CommentToken = CommentToken(token_type, source_location, value)
         self._discarded_tokens.add(comment_token)
 
@@ -262,11 +263,11 @@ class Tokenizer:
         """Adds a token at the current (consumed) position with length of 1 (unless different start-length is passed)"""
         start = self._current_index - 1 if start is None else start
         length = 1 if length is None else length
-        token: Token = Token(token_type, SourceLocation(start, length))
+        token: Token = Token(token_type, SourceLocation(self._filename, start, length))
         self._tokens.add(token)
 
     def _add_newline(self, start: int) -> None:
-        newline_token: Token = Token(TokenType.NEWLINE, SourceLocation(start, 1))
+        newline_token: Token = Token(TokenType.NEWLINE, SourceLocation(self._filename, start, 1))
         self._line += 1
         # if the previous token was also a newline, add it to the discarded tokens stream
         last_token: Token | None = self._tokens.last()
