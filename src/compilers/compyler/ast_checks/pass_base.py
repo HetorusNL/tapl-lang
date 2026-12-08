@@ -144,4 +144,4 @@ class PassBase[T]:
 
     def ast_error(self, message: str, source_location: SourceLocation) -> NoReturn:
         """constructs and raises an AStError"""
-        raise AstError(message, self._filename, source_location)
+        raise AstError(message, source_location)
